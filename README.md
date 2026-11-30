@@ -4,6 +4,8 @@ LangBridge AI helps Class 11 students understand physics in English, Tamil, or H
 
 ![LangBridge AI home screen with the mint-green theme and learning and voice setup links](docs/screenshots/home.webp)
 
+DEMO:https://youtu.be/-I2RtvKXA_k
+
 ## Run locally
 
 Install Docker Desktop with Compose v2, or Docker Engine with the Compose plugin. Extract `LangBridge-AI.zip` and open a terminal in the folder that contains `docker-compose.yml`.
