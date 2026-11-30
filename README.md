@@ -1,128 +1,179 @@
 # LangBridge AI
 
-**Breaking Language Barriers, Empowering Education**
+LangBridge AI helps Class 11 students understand physics in English, Tamil, or Hindi and practise explaining it in academic English. The responsive learning workspace brings transcript review, lessons, playback controls, and separate scores into one place.
 
-A Class 11 physics prototype for students who understand science in a regional language and want practice expressing it in academic English. Its lesson engine gives separate feedback on conceptual understanding and the English visible in a confirmed transcript.
+![LangBridge AI home screen with the mint-green theme and learning and voice setup links](docs/screenshots/home.webp)
 
-## Run with Docker
+## Run locally
 
-Install Docker and Docker Compose v2. If you have the download ZIP, extract it and open a terminal in the `LangBridge-AI` directory. If you are using a published repository, clone it first.
+Install Docker Desktop with Compose v2, or Docker Engine with the Compose plugin. Extract `LangBridge-AI.zip` and open a terminal in the folder that contains `docker-compose.yml`.
 
 ```bash
-git clone <PUBLIC_REPOSITORY_URL>
-cd LangBridge-AI
 docker compose up --build
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The API health check is at [http://localhost:3000/api/health](http://localhost:3000/api/health). FastAPI serves the React application on the same port.
+Open [http://localhost:3000](http://localhost:3000). Check the app and database at [http://localhost:3000/api/health](http://localhost:3000/api/health).
 
-The default **Local Learning Mode** requires no API key or `.env` file. The app uses the included data and rules. `.env.example` documents optional, reserved model settings. This edition has no external language-model adapter, so setting an API key has no effect. Docker creates a named volume for SQLite.
+**Local Learning Mode** uses the bundled curriculum and assessment rules. It runs without an API key, an `.env` file, or a hosted language model. Docker Compose builds the frontend, serves it through FastAPI, and stores SQLite data in the `langbridge_data` volume. The first build downloads dependencies.
 
-## Learn with Wispr Flow
+## What you can do
 
-1. Open **Learn** and pick the explanation language. The workspace supports English, Tamil and Hindi explanations and common Tamil–English and Hindi–English inputs.
-2. Focus the textarea. Use the installed Wispr Flow shortcut or mobile input method and let it insert text. Choose Tamil explicitly in Wispr Flow when needed. LangBridge’s explanation setting is independent of Wispr Flow’s dictation setting.
-3. Choose **Review transcript**, edit any misheard wording, then choose **Confirm and send**. Ctrl/Command + Enter advances through both steps. You can type or paste the same inputs.
-4. Use **Play explanation**, **Replay**, or **Read responses aloud** where a matching browser voice is available. The text stays available on every device.
-
-- [Wispr Flow installation](https://wisprflow.ai/)
-- [First dictation](https://docs.wisprflow.ai/articles/6409258247-starting-your-first-dictation)
-- [Wispr Flow language settings](https://docs.wisprflow.ai/articles/3191899797)
-
-## Hackathon walkthrough
-
-Use the labelled sample buttons or dictate the same text. Both go through transcript review and the same backend.
-
-| Step | Transcript | Expected result |
-| --- | --- | --- |
-| Tamil question | Newton’s third law எனக்கு புரியல, தமிழ்ல explain பண்ணுங்க. | Tamil explanation and a wall example question |
-| Partial answer | Wall நம்மள opposite directionல push பண்ணும். | 25/100 concept, guidance on equal magnitude, English unassessed |
-| Improved answer | Wall நம்மள equal force-ல opposite directionல push பண்ணும். | 50/100 concept and the English model for practice |
-| Independent English attempt | When I push on a wall, the wall pushes back with an equal force in the opposite direction. The forces act on different objects. | 100/100 concept and a separately calculated English expression score |
-| Progress | Open **Progress** | Saved scores, activities and revision guidance for the anonymous profile |
-
-Try **Explain again**, **Give another example**, **Speak slowly**, **Ask me a question**, **Explain in Hindi**, **Show my progress**, or **Next topic** as confirmed transcripts. A suspected mishearing such as “a four” yields an editable suggestion before grading.
-
-## Project structure
-
-```text
-frontend/              React, TypeScript, Vite, Tailwind CSS, Lucide and browser tests
-backend/app/           FastAPI, Pydantic contracts, rubric engine and SQLite storage
-backend/app/knowledge_base/
-                       Nine Class 11 Laws of Motion topics with original notes and references
-backend/tests/         Learning engine, API and persistence tests
-docs/                  Screenshots and verification details
-Dockerfile             Multi-stage build. FastAPI serves the compiled frontend.
-docker-compose.yml     One service on port 3000 and a persistent SQLite volume
-```
-
-### Architecture
-
-Wispr Flow or a keyboard inserts editable text. The React client sends only confirmed transcripts to the same-origin FastAPI API. The server matches grounded topics and commands, checks evidence and negation against explicit rubric weights, and keeps concept and English results separate. The database transaction saves a reply and its assessments together. Retry IDs prevent a repeated submission from saving duplicate attempts.
-
-An anonymous cookie associates the browser with a learner profile. The app stores confirmed transcripts and scores in SQLite and can clear them through **Progress**. It stores no raw audio. Local storage is used for the unsent draft and a session pointer.
-
-| Endpoint | Purpose |
+| Feature | How it works |
 | --- | --- |
-| GET `/api/health` | Check application and SQLite availability |
-| GET `/api/topics`, GET `/api/topics/{id}` | Read the curriculum catalogue, topic and rubric |
-| POST `/api/session`, GET `/api/session/{id}` | Open or restore an anonymous session |
-| POST `/api/learn` | Read an explanation or use a transcript command |
-| POST `/api/assess` | Assess an answer against the selected topic |
-| POST `/api/english-practice` | Evaluate English transcript features separately |
-| GET, DELETE `/api/progress` | View or explicitly clear saved progress |
+| **Multilingual physics lessons** | Choose English, Tamil, or Hindi for explanations. Ask in one language or use supported Tamil–English and Hindi–English phrasing. |
+| **Nine Laws of Motion topics** | Practise Newton’s three laws, action and reaction forces, force, mass, acceleration, momentum, and inertia. Lessons link to OpenStax references. |
+| **Dictate, type, or paste** | Optional Wispr Flow inserts text into the focused field. **Voice Setup** has Windows, Mac, iPhone, and Android instructions and a practice field. Set dictation language in Wispr Flow and explanation language in LangBridge. |
+| **Confirm or correct your transcript** | Select **Review transcript**, edit the wording if needed, then select **Confirm and send**. Ctrl/Command + Enter advances each step. When a phrase such as “a four” may mean “force,” you can apply the suggestion and review again. |
+| **Concept feedback** | A topic rubric awards points for evidence in your answer and shows missing ideas, misconceptions, and revision guidance. |
+| **English practice** | Review a model answer and vocabulary, then submit your own English explanation. The separate English Expression score uses the confirmed text to assess vocabulary and sentence features. |
+| **Listen or give commands** | Use play, pause/resume, replay, stop, and 0.75×–1.5× speed when your browser has a matching voice. Submit a command such as “Give another example,” “Speak slowly,” “Explain in Hindi,” or “Show my progress” through the same review step. |
+| **Progress and draft recovery** | See topic scores, completed sessions, recent activity, and revision suggestions. An unsent draft stays in the browser when the connection drops. Reconnect to submit it. |
 
-## Tests
+## Try the Newton’s third law lesson
 
-```bash
-docker compose config
-docker compose up --build -d --wait
-docker compose ps
-docker compose logs --tail=100
-curl -f http://localhost:3000/api/health
-curl -f http://localhost:3000/
-```
+Open **Learn**, choose **Tamil** under **Explanation language**, and use the four example buttons in order. Each example fills the editable transcript and goes through the same review and scoring process as typed or dictated text.
 
-Install Python 3.12 and run the backend suite locally.
-
-```bash
-cd backend
-python -m venv .venv
-.venv/bin/python -m pip install -r requirements-test.txt
-.venv/bin/python -m pytest -q
-```
-
-On Windows, substitute `.venv\Scripts\python.exe` for `.venv/bin/python`. From `frontend`, run `npm ci`, `npm run build`, and `npx playwright install chromium`, then `npm run test:browser` while the application is running. Chromium tests can use an installed browser via `CHROMIUM_PATH`. Set `CAPTURE_SCREENSHOTS=1` to save screenshots in `frontend/test-results`.
-
-## Our vision and limitations
-
-LangBridge aims to help learners share academic ideas regardless of the language they use at home. Proposed targets are 100–200 students across three to five pilot schools, then 10,000 students within two years through educational partnerships.
-
-- The knowledge base is limited to nine Class 11 Laws of Motion topics. The matching rules support common formulations in the demonstration scope and ask for clarification when evidence is missing. Results are formative practice feedback.
-- English expression measures visible vocabulary and sentence features. Pronunciation, accent and actual speaking fluency require different evidence.
-- Audio depends on installed browser or system voices. Wispr Flow itself runs separately, under its own settings. Try a device with those tools installed before a live voice demonstration.
-- The learner profile is anonymous and browser-specific. The Compose volume persists progress across container restarts. Removing the volume also removes stored data.
-
-## GitHub submission
-
-The download contains the complete versioned project source. The public URL placeholder is intentional. After creating an empty public repository you control, replace the placeholder with its real URL and run these commands in the extracted folder.
-
-```bash
-git init -b main
-git add .
-git commit -m "Build LangBridge AI hackathon prototype"
-git remote add origin <PUBLIC_REPOSITORY_URL>
-git push -u origin main
-```
-
-Source code is MIT licensed. Curriculum links point to the relevant sections of OpenStax.
+| Sample button | What you’ll see |
+| --- | --- |
+| **Tamil question** | A Tamil explanation and a follow-up about pushing against a wall. |
+| **Partial answer** | 25/100 concept score for identifying opposite direction. The rubric points out missing ideas. |
+| **Improved answer** | 50/100 concept score after adding equal force. Read the English model answer and key terms. |
+| **English answer** | The complete sample earns 100/100 for the concept and 100/100 for English expression. Open **Progress** to find both scores. |
 
 ## Screenshots
 
-The following images were captured from the running Docker app.
+The screenshots below show the running frontend and backend built from the supplied `LangBridge-AI.zip`. Lesson transcripts are sample inputs.
 
-![Landing screen with mint theme and voice-first learning intro](docs/landing.webp)
+### Learning workspace
 
-![Learning workspace with separate concept and English results](docs/learning.webp)
+![The desktop Learn page with the editable transcript, sample buttons, lesson settings, playback controls, and score tiles](docs/screenshots/learning-workspace.webp)
 
-See [verification results](docs/verification.md) for the checks completed on this build.
+### Transcript review
+
+![A ready-to-confirm Tamil–English transcript with Edit transcript and Confirm and send buttons](docs/screenshots/transcript-review.webp)
+
+<details>
+<summary>See the Tamil and Hindi lessons and a suggested transcript correction</summary>
+
+**Tamil · Newton’s third law**
+
+![Tamil explanation with an example about pushing a wall and a follow-up question](docs/screenshots/tamil-lesson.webp)
+
+**Hindi · Newton’s second law**
+
+![Hindi explanation of the relationship between net force, mass, and acceleration](docs/screenshots/hindi-lesson.webp)
+
+**Suggested transcript correction**
+
+![The app asks whether “a four” means “force” and offers a Use suggested correction button](docs/screenshots/suggested-correction.webp)
+
+</details>
+
+### Concept and English feedback
+
+**Concept rubric**
+
+![Expanded rubric showing a 25 out of 100 concept score and evidence for opposite direction](docs/screenshots/concept-rubric.webp)
+
+**English practice**
+
+![English practice feedback showing the separate 100 out of 100 expression score and its criteria](docs/screenshots/english-practice.webp)
+
+### Progress
+
+![Progress page with topic scores, misconceptions, recommended revision, and recent activity](docs/screenshots/progress.webp)
+
+### Voice Setup
+
+![Wispr Flow setup with platform tabs, language tips, and the dictation test field](docs/screenshots/voice-setup.webp)
+
+<details>
+<summary>See the mobile layout and what happens when the connection drops</summary>
+
+**Mobile transcript review**
+
+![Phone-sized Learn page with transcript review and confirm controls](docs/screenshots/mobile.webp)
+
+**Draft recovery**
+
+![Offline notice with the transcript preserved and the send button disabled](docs/screenshots/offline-draft.webp)
+
+</details>
+
+<details>
+<summary>See the two screenshots included in the original ZIP</summary>
+
+![Original landing screenshot supplied in the ZIP](docs/landing.webp)
+
+![Original learning screenshot supplied in the ZIP](docs/learning.webp)
+
+</details>
+
+## Project layout
+
+| Path | Purpose |
+| --- | --- |
+| `frontend/src/` | React, TypeScript, Tailwind CSS, and Lucide. `App.tsx` handles navigation. `Learn.tsx`, `Progress.tsx`, and `Voice.tsx` implement the main screens. `speech.ts` uses the browser’s speech synthesis. |
+| `backend/app/` | FastAPI routes, Pydantic schemas, curriculum matching, rubric scoring, and SQLite storage. |
+| `backend/app/knowledge_base/laws_of_motion.json` | Lessons, examples, questions, rubrics, and source links for the nine topics. |
+| `backend/tests/`, `frontend/tests/` | Backend tests and Chromium end-to-end checks. |
+| `docs/` | Screenshots and build verification notes. |
+| `Dockerfile`, `docker-compose.yml` | Multi-stage build and a single service on port 3000 with a persistent database volume. |
+
+The frontend submits confirmed text to the same-origin FastAPI backend. A browser cookie identifies the anonymous profile. SQLite stores confirmed transcripts and scores, and request IDs keep retries from duplicating attempts. Browser storage holds unsent drafts and the session reference. LangBridge processes text and stores no raw audio. **Progress → Clear progress** asks for confirmation before deleting that browser’s learning history.
+
+<details>
+<summary>API routes</summary>
+
+| Method and route | Purpose |
+| --- | --- |
+| `GET /api/health` | Check service and SQLite availability. |
+| `GET /api/topics`, `GET /api/topics/{id}` | Load the topic catalogue and lesson detail. |
+| `POST /api/session`, `GET /api/session/{id}` | Start or restore an anonymous learning session. |
+| `POST /api/learn` | Request a lesson or submit a transcript command. |
+| `POST /api/assess` | Score a concept answer and return rubric evidence. |
+| `POST /api/english-practice` | Score English expression from the confirmed transcript. |
+| `GET /api/progress`, `DELETE /api/progress` | View progress or clear it after confirmation. |
+
+</details>
+
+## Develop and test
+
+Use Node.js 22 and Python 3.12 to match the Docker build. Build the frontend from the project root.
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ..
+```
+
+From the project root, create a Python environment, run the backend tests, then serve the app.
+
+```bash
+python -m venv .venv
+.venv/bin/python -m pip install -r backend/requirements-test.txt
+cd backend
+../.venv/bin/python -m pytest -q
+cd ..
+.venv/bin/python -m uvicorn app.main:app --app-dir backend --port 3000
+```
+
+On Windows, use `.venv\Scripts\python.exe` in place of `.venv/bin/python`. With the app running, open another terminal for the browser tests.
+
+```bash
+cd frontend
+npx playwright install chromium
+npm run test:browser
+```
+
+See the [build verification notes](docs/verification.md) for details from the supplied project.
+
+## Scope and dependencies
+
+- The lesson engine covers the included Laws of Motion topics. Treat rubric results as practice feedback.
+- The English score reflects features in the transcript. Pronunciation, accent, and spoken fluency are outside its scope.
+- Wispr Flow runs separately. Type or paste if dictation is unavailable. Voice playback depends on installed browser or system voices, and the written lesson remains available.
+- SQLite progress belongs to the anonymous profile in the current browser. The Docker volume preserves records across restarts. Removing the volume deletes the stored records.
+
+Source code is released under the [MIT License](LICENSE).
